@@ -342,7 +342,7 @@ function panel(L,img){
 }
 function hero(L,img){
   const W=L.W,top=L.hero.top,bot=L.H-L.foot-24,h=bot-top;
-  if(!img){jewelArt(L);return}
+  if(!img){if(!photoArt(L))jewelArt(L);return}
   const o=document.createElement("canvas");o.width=W;o.height=h;const g=o.getContext("2d");
   const {zm,px,py}=adj(),s=Math.max(W/img.width,h/img.height)*zm,dw=img.width*s,dh=img.height*s;
   g.drawImage(img,(W-dw)/2+(dw-W)/2*px,(h-dh)/2+(dh-h)/2*py,dw,dh);
@@ -472,6 +472,28 @@ function jewelArt(L){
   put(kolusu,Cc.cx,Cc.top+ch*.6,Math.min(Cc.w*.9/240,ch*.7/170));
 }
 
+const JP={};
+function photoArt(L){
+  const ks=["gold_hair","gold_neck","gold_kalithiru"];
+  for(const k of ks)if(!JP[k]){const i=new Image();i.onload=()=>draw();i.src="img/"+k+".jpg";JP[k]=i}
+  if(!ks.every(k=>JP[k].complete&&JP[k].naturalWidth))return false;
+  const W=L.W,top=L.hero.top+18,bot=L.H-L.foot-24-40,h=bot-top;
+  const cw=Math.min(380,W*.36),sw=Math.min(250,W*.24),gap=40,tot=cw+2*sw+2*gap,x0=(W-tot)/2;
+  const box=[[x0,sw,top+h*.1,5],[x0+sw+gap,cw,top,7],[x0+sw+gap+cw+gap,sw,top+h*.1,5]];
+  box.forEach(([x,w,t,n],i)=>{
+    const p=windowPath(x,w,t+w*.32,bot,w*.32,n),im=JP[ks[i]];
+    ctx.save();ctx.clip(p);
+    const s=Math.max(w/im.naturalWidth,(bot-t)/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+    ctx.drawImage(im,x+(w-dw)/2,t+(bot-t-dh)/2,dw,dh);
+    const v=ctx.createLinearGradient(0,t,0,bot);v.addColorStop(0,"rgba(44,7,17,.35)");v.addColorStop(.25,"rgba(44,7,17,0)");v.addColorStop(.85,"rgba(44,7,17,0)");v.addColorStop(1,"rgba(44,7,17,.45)");
+    ctx.fillStyle=v;ctx.fillRect(x,t,w,bot-t);ctx.restore();
+    ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.stroke(p);
+  });
+  for(const px of [x0-14,x0+sw+gap/2,x0+sw+gap+cw+gap/2,x0+tot+14])pillar(px,top+h*.18,bot,16);
+  ctx.fillStyle=C.gold;ctx.fillRect(x0-40,bot,tot+80,3);
+  text("Photos: Wikimedia Commons \u00b7 Daderot (CC0), Hiart (CC0)",W/2,bot+26,"500 15px CG","rgba(201,164,105,.75)");
+  return true;
+}
 /* ---------- text ---------- */
 function rule(x1,x2,y,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
 function diamond(x,y,r){ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill()}
